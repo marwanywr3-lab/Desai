@@ -1,0 +1,2926 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>desai — مصمم مواقعك الشخصي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F6F2EB;
+      --bg-elevated: #FFFFFF;
+      --bg-subtle: #EFEAE0;
+      --bg-stage: #E9E2D6;
+      --ink: #1C1917;
+      --ink-secondary: #686157;
+      --ink-muted: #938B7F;
+      --accent: #C46D45;
+      --accent-hover: #AE5A34;
+      --accent-soft: #F7EAE2;
+      --sage: #5E6E5E;
+      --sage-soft: #EBF0EB;
+      --danger: #B94A3E;
+      --danger-soft: #FBEAE8;
+      --border: #E4DDD2;
+      --border-strong: #D5CCC0;
+      --shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.05);
+      --shadow-md: 0 6px 20px rgba(28, 25, 23, 0.07);
+      --shadow-lg: 0 16px 40px rgba(28, 25, 23, 0.12);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-full: 999px;
+      --font-ar: 'IBM Plex Sans Arabic', 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-ar);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.12s ease, opacity 0.18s ease;
+    }
+
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--ink-muted); }
+
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* Top Bar */
+    .topbar {
+      height: 58px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 16px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-avatar-wrap {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+    }
+
+    .brand-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--border);
+      background: var(--bg-subtle);
+      display: block;
+    }
+
+    .status-dot {
+      position: absolute;
+      bottom: -1px;
+      left: -1px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--sage);
+      border: 2px solid var(--bg-elevated);
+      transition: background 0.25s ease;
+    }
+
+    .status-dot.thinking { background: #D98A36; animation: pulseDot 1.1s infinite; }
+    .status-dot.listening { background: var(--danger); animation: pulseDot 0.9s infinite; }
+    .status-dot.speaking { background: var(--accent); animation: pulseDot 1s infinite; }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.7; }
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+      min-width: 0;
+    }
+
+    .brand-name {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-family: 'Inter', var(--font-ar);
+    }
+
+    .brand-status {
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Mobile view switcher inside topbar */
+    .mobile-tabs {
+      display: none;
+      align-items: center;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+    }
+
+    .mobile-tab {
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mobile-tab.active {
+      background: var(--bg-elevated);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mobile-tab .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: none;
+    }
+
+    .mobile-tab.has-update .badge-dot { display: inline-block; }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-secondary);
+      border: 1px solid transparent;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--ink);
+    }
+
+    .icon-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(196, 109, 69, 0.25);
+    }
+
+    .pill-btn {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--ink-secondary);
+    }
+
+    .pill-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--ink);
+    }
+
+    .pill-btn.active {
+      background: var(--accent-soft);
+      border-color: rgba(196, 109, 69, 0.35);
+      color: var(--accent);
+    }
+
+    .pill-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFF;
+    }
+
+    .pill-btn.primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .api-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+    }
+
+    .api-indicator.connected {
+      background: var(--sage-soft);
+      border-color: rgba(94, 110, 94, 0.25);
+      color: var(--sage);
+    }
+
+    .api-indicator.missing {
+      background: var(--accent-soft);
+      border-color: rgba(196, 109, 69, 0.3);
+      color: var(--accent);
+    }
+
+    /* Main Workspace Split */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(360px, 44%) minmax(0, 56%);
+      min-height: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Chat Pane */
+    .chat-pane {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: var(--bg);
+      border-left: 1px solid var(--border);
+      position: relative;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scroll-behavior: smooth;
+    }
+
+    /* Welcome Hero (Persona Intro) */
+    .welcome-card {
+      margin: auto 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 20px 12px;
+      max-width: 440px;
+      align-self: center;
+    }
+
+    .hero-avatar-stage {
+      position: relative;
+      width: 116px;
+      height: 116px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-avatar-ring {
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2px dashed rgba(196, 109, 69, 0.3);
+      animation: spinSlow 24s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .hero-avatar {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--bg-elevated);
+      box-shadow: var(--shadow-md);
+      background: var(--bg-subtle);
+      position: relative;
+      z-index: 1;
+      animation: floatPet 4.2s ease-in-out infinite;
+    }
+
+    @keyframes floatPet {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .welcome-title {
+      font-size: 21px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: -0.01em;
+    }
+
+    .welcome-sub {
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: var(--ink-secondary);
+      margin-bottom: 20px;
+    }
+
+    .starter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .starter-chip {
+      text-align: right;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .starter-chip:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+
+    .starter-chip strong {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 2px;
+      color: var(--ink);
+    }
+
+    .starter-chip span {
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+    }
+
+    /* Message Bubbles */
+    .msg {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      max-width: 96%;
+      animation: msgIn 0.22s ease;
+    }
+
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg.user {
+      align-self: flex-start;
+      flex-direction: row-reverse;
+      max-width: 88%;
+      margin-right: auto;
+    }
+
+    .msg.assistant {
+      align-self: flex-end;
+      margin-left: auto;
+    }
+
+    .msg-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      margin-top: 2px;
+    }
+
+    .msg-body {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .msg-bubble {
+      padding: 12px 15px;
+      border-radius: var(--radius-md);
+      font-size: 13.8px;
+      line-height: 1.72;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .msg.user .msg-bubble {
+      background: var(--ink);
+      color: #FAF8F4;
+      border-top-left-radius: 4px;
+    }
+
+    .msg.assistant .msg-bubble {
+      background: var(--bg-elevated);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-top-right-radius: 4px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .msg-bubble p { margin-bottom: 8px; }
+    .msg-bubble p:last-child { margin-bottom: 0; }
+    .msg-bubble ul, .msg-bubble ol { padding-right: 18px; margin: 6px 0; }
+    .msg-bubble li { margin-bottom: 4px; }
+    .msg-bubble strong { font-weight: 600; color: var(--ink); }
+    .msg.user .msg-bubble strong { color: #FFF; }
+    .msg-bubble code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--bg-subtle);
+      padding: 1px 5px;
+      border-radius: 5px;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .msg-image-preview {
+      max-width: 220px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    /* Swatch chips extracted from hex codes */
+    .palette-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .swatch-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px 3px 4px;
+      border-radius: var(--radius-full);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-family: var(--font-mono);
+      direction: ltr;
+      color: var(--ink-secondary);
+    }
+
+    .swatch-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+    }
+
+    /* Preview attachment card inside message */
+    .design-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(196, 109, 69, 0.28);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-top: 4px;
+    }
+
+    .design-card-info {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .design-card-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #FFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .design-card-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .design-card-sub {
+      font-size: 11px;
+      color: var(--ink-secondary);
+    }
+
+    .msg-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 2px;
+    }
+
+    .msg-action-btn {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 7px;
+      border-radius: 6px;
+    }
+
+    .msg-action-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--ink);
+    }
+
+    .msg-action-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Thinking indicator */
+    .typing-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 2px;
+    }
+
+    .typing-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.35;
+      animation: typingBounce 1.2s infinite ease-in-out;
+    }
+
+    .typing-dots span:nth-child(2) { animation-delay: 0.16s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.32s; }
+
+    @keyframes typingBounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.35; }
+      40% { transform: translateY(-5px); opacity: 1; }
+    }
+
+    /* Composer */
+    .composer-wrap {
+      padding: 10px 14px 14px;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .attachment-bar {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding: 6px 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      width: fit-content;
+    }
+
+    .attachment-bar.show { display: flex; }
+
+    .attachment-thumb {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+
+    .attachment-name {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      max-width: 180px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .composer {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 8px 10px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .composer:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(196, 109, 69, 0.12);
+    }
+
+    .composer textarea {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      resize: none;
+      font-size: 14px;
+      line-height: 1.5;
+      max-height: 120px;
+      min-height: 24px;
+      padding: 4px 4px;
+    }
+
+    .composer textarea::placeholder { color: var(--ink-muted); }
+
+    .composer-btns {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .round-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-secondary);
+    }
+
+    .round-btn:hover { background: var(--bg-subtle); color: var(--ink); }
+
+    .round-btn.mic.listening {
+      background: var(--danger);
+      color: #FFF;
+      animation: micPulse 1.2s infinite;
+    }
+
+    @keyframes micPulse {
+      0% { box-shadow: 0 0 0 0 rgba(185, 74, 62, 0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(185, 74, 62, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(185, 74, 62, 0); }
+    }
+
+    .round-btn.send {
+      background: var(--accent);
+      color: #FFF;
+    }
+
+    .round-btn.send:hover:not(:disabled) { background: var(--accent-hover); }
+
+    .composer-hint {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--ink-muted);
+      padding: 6px 4px 0;
+    }
+
+    /* Live Voice Overlay */
+    .voice-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--ink);
+      color: #FAF8F4;
+      padding: 9px 14px;
+      font-size: 12.5px;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    .voice-banner.show { display: flex; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .voice-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .voice-waves {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 16px;
+    }
+
+    .voice-waves span {
+      width: 3px;
+      background: var(--accent);
+      border-radius: 99px;
+      height: 6px;
+      animation: wave 0.9s infinite ease-in-out;
+    }
+
+    .voice-waves span:nth-child(2) { animation-delay: 0.15s; height: 14px; }
+    .voice-waves span:nth-child(3) { animation-delay: 0.3s; height: 10px; }
+    .voice-waves span:nth-child(4) { animation-delay: 0.45s; height: 16px; }
+
+    @keyframes wave {
+      0%, 100% { transform: scaleY(0.45); }
+      50% { transform: scaleY(1); }
+    }
+
+    /* Preview Pane */
+    .preview-pane {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: var(--bg-stage);
+      overflow: hidden;
+    }
+
+    .preview-toolbar {
+      min-height: 50px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .preview-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 7px;
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .seg-btn.active {
+      background: var(--bg-elevated);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .version-select {
+      height: 30px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      font-size: 12px;
+      font-weight: 500;
+      outline: none;
+    }
+
+    .preview-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      min-height: 0;
+      overflow: auto;
+      position: relative;
+    }
+
+    .iframe-shell {
+      width: 100%;
+      height: 100%;
+      background: #FFF;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border-strong);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: width 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), border-radius 0.28s ease;
+    }
+
+    .iframe-shell.mobile-frame {
+      width: 390px;
+      max-width: 100%;
+      height: min(760px, 100%);
+      border-radius: 32px;
+      border: 8px solid #1C1917;
+    }
+
+    .preview-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #FFF;
+      flex: 1;
+    }
+
+    /* Code View */
+    .code-view {
+      display: none;
+      width: 100%;
+      height: 100%;
+      background: #1C1917;
+      color: #EAE4DA;
+      border-radius: var(--radius-md);
+      overflow: auto;
+      padding: 16px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.65;
+      direction: ltr;
+      text-align: left;
+      white-space: pre;
+      border: 1px solid #2E2A26;
+    }
+
+    .code-view.show { display: block; }
+    .iframe-shell.hide { display: none; }
+
+    /* Empty Preview State */
+    .preview-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px 24px;
+      max-width: 380px;
+    }
+
+    .preview-empty-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .preview-empty h3 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .preview-empty p {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      line-height: 1.7;
+      margin-bottom: 18px;
+    }
+
+    /* Voice Mode Full Modal / Focus Card */
+    .voice-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 25, 23, 0.55);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 20px;
+    }
+
+    .voice-modal-backdrop.open { display: flex; }
+
+    .voice-modal {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 32px 24px 26px;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+    }
+
+    .voice-orb-wrap {
+      position: relative;
+      width: 152px;
+      height: 152px;
+      margin: 0 auto 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .voice-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      opacity: 0;
+    }
+
+    .voice-modal.listening .voice-ring {
+      animation: ripple 1.8s infinite ease-out;
+    }
+
+    .voice-modal.speaking .voice-ring {
+      border-color: var(--sage);
+      animation: ripple 1.5s infinite ease-out;
+    }
+
+    .voice-ring.r2 { animation-delay: 0.6s !important; }
+
+    @keyframes ripple {
+      0% { transform: scale(0.85); opacity: 0.7; }
+      100% { transform: scale(1.38); opacity: 0; }
+    }
+
+    .voice-modal-avatar {
+      width: 124px;
+      height: 124px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid var(--bg-elevated);
+      box-shadow: var(--shadow-md);
+      position: relative;
+      z-index: 2;
+    }
+
+    .voice-state-title {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .voice-transcript {
+      min-height: 44px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      line-height: 1.6;
+      margin-bottom: 22px;
+      padding: 0 8px;
+    }
+
+    .voice-modal-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .voice-main-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #FFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-md);
+    }
+
+    .voice-main-btn.listening { background: var(--danger); }
+
+    .voice-sec-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .voice-sec-btn:hover { background: var(--bg-subtle); color: var(--ink); }
+
+    /* Drawer (Saved Chats) */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 25, 23, 0.35);
+      display: none;
+      z-index: 45;
+    }
+
+    .drawer-backdrop.open { display: block; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 300px;
+      max-width: 85vw;
+      background: var(--bg-elevated);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      transform: translateX(100%);
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-header {
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .chat-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .chat-item:hover { background: var(--bg-subtle); color: var(--ink); }
+    .chat-item.active { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+
+    .chat-item-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .chat-item-del {
+      opacity: 0.5;
+      padding: 4px;
+      border-radius: 6px;
+    }
+
+    .chat-item-del:hover { opacity: 1; color: var(--danger); background: var(--danger-soft); }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 25, 23, 0.42);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 70;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: msgIn 0.2s ease;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 { font-size: 16px; font-weight: 700; }
+
+    .modal-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-height: 75vh;
+      overflow-y: auto;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .field .help {
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      margin-top: 5px;
+      line-height: 1.5;
+    }
+
+    .field input[type="password"],
+    .field input[type="text"],
+    .field select {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: var(--accent);
+      background: #FFF;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .toggle-row-text strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .toggle-row-text span {
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+    }
+
+    .switch {
+      position: relative;
+      width: 42px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--border-strong);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 18px;
+      width: 18px;
+      right: 3px;
+      top: 3px;
+      background: #FFF;
+      border-radius: 50%;
+      transition: transform 0.2s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .switch input:checked + .slider { background: var(--accent); }
+    .switch input:checked + .slider::before { transform: translateX(-18px); }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--bg);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: #FAF8F4;
+      padding: 10px 16px;
+      border-radius: var(--radius-full);
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 90;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive across Wide PC, Laptop, Tablet & Mobile */
+    .mobile-tabs-strip {
+      display: none;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 12px;
+      flex-shrink: 0;
+      z-index: 15;
+    }
+
+    @media (min-width: 1280px) {
+      .workspace {
+        grid-template-columns: minmax(410px, 42%) minmax(0, 58%);
+      }
+      .chat-messages {
+        padding: 24px 28px 20px;
+      }
+    }
+
+    @media (max-width: 1080px) {
+      .workspace {
+        grid-template-columns: minmax(340px, 46%) minmax(0, 54%);
+      }
+      .topbar { padding: 0 12px; gap: 8px; }
+      .api-indicator .api-label { display: none; }
+      .api-indicator { padding: 6px; }
+    }
+
+    @media (max-width: 900px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .chat-pane { border-left: none; }
+
+      .topbar .mobile-tabs { display: inline-flex; }
+
+      .workspace[data-mobile-view="chat"] .preview-pane { display: none; }
+      .workspace[data-mobile-view="preview"] .chat-pane { display: none; }
+
+      .pill-btn .btn-label { display: none; }
+      .pill-btn { padding: 0 10px; height: 34px; }
+
+      .composer-wrap {
+        padding: 8px 12px max(12px, env(safe-area-inset-bottom));
+      }
+
+      .starter-grid { grid-template-columns: 1fr 1fr; }
+      .preview-stage { padding: 12px; }
+      .iframe-shell.mobile-frame {
+        width: min(390px, 100%);
+        height: min(740px, 100%);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        height: 54px;
+        padding: 0 10px;
+        gap: 6px;
+      }
+
+      .topbar .mobile-tabs { display: none; }
+
+      .mobile-tabs-strip {
+        display: block;
+      }
+
+      .mobile-tabs-strip .mobile-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+        padding: 3px;
+      }
+
+      .mobile-tabs-strip .mobile-tab {
+        justify-content: center;
+        padding: 7px 10px;
+        font-size: 13px;
+      }
+
+      .brand-status { display: none; }
+      .brand-name { font-size: 15px; }
+      .topbar-actions { gap: 2px; }
+      .icon-btn { width: 34px; height: 34px; }
+
+      .chat-messages {
+        padding: 14px 12px 12px;
+        gap: 12px;
+      }
+
+      .welcome-card { padding: 12px 4px; }
+      .hero-avatar-stage { width: 96px; height: 96px; margin-bottom: 12px; }
+      .hero-avatar { width: 92px; height: 92px; }
+      .welcome-title { font-size: 19px; }
+      .welcome-sub { font-size: 13px; margin-bottom: 14px; }
+
+      .starter-grid { grid-template-columns: 1fr; gap: 7px; }
+      .starter-chip { padding: 10px 12px; }
+
+      .msg { max-width: 98%; }
+      .msg.user { max-width: 90%; }
+      .msg-bubble { font-size: 14px; padding: 10px 13px; }
+
+      .composer { padding: 6px 8px; gap: 5px; }
+      .composer textarea { font-size: 16px; }
+      .round-btn { width: 36px; height: 36px; }
+      .composer-hint { font-size: 10.5px; }
+      .composer-hint span:last-child { display: none; }
+
+      .preview-toolbar {
+        padding: 8px 10px;
+        gap: 6px;
+        justify-content: space-between;
+      }
+      .preview-group { gap: 5px; }
+      .seg-btn { padding: 5px 8px; font-size: 11.5px; }
+      .version-select { max-width: 112px; font-size: 11.5px; }
+      #viewportGroup { display: none !important; }
+
+      .preview-stage { padding: 8px; }
+      .iframe-shell {
+        border-radius: 12px;
+      }
+      .iframe-shell.mobile-frame {
+        width: 100%;
+        height: 100%;
+        border: 1px solid var(--border-strong);
+        border-radius: 12px;
+      }
+
+      .modal { border-radius: 18px; }
+      .modal-body { padding: 14px 16px; }
+      .modal-footer { flex-wrap: wrap; }
+      .voice-modal { padding: 26px 18px 22px; }
+    }
+
+    .hidden-input { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="brand">
+        <button class="icon-btn" id="openDrawerBtn" title="المحادثات المحفوظة" aria-label="المحادثات المحفوظة">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="15" y2="18"/></svg>
+        </button>
+        <div class="brand-avatar-wrap">
+          <img src="desai-avatar.jpg" alt="desai" class="brand-avatar" />
+          <span class="status-dot" id="topStatusDot"></span>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">desai</span>
+          <span class="brand-status" id="brandStatusText">جاهز نصمم موقعك الجاي</span>
+        </div>
+      </div>
+
+      <div class="mobile-tabs" role="tablist">
+        <button class="mobile-tab active" data-view="chat" id="tabChat">المحادثة</button>
+        <button class="mobile-tab" data-view="preview" id="tabPreview">
+          المعاينة
+          <span class="badge-dot"></span>
+        </button>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="api-indicator missing" id="apiStatusBtn" title="إعداد مفتاح Google AI Studio">
+          <span class="status-dot" style="position:static;border:none;width:7px;height:7px;"></span>
+          <span class="api-label" id="apiStatusLabel">أضف API</span>
+        </button>
+        <button class="icon-btn" id="autoSpeakBtn" title="الرد الصوتي التلقائي" aria-label="الرد الصوتي التلقائي">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        </button>
+        <button class="icon-btn" id="voiceModeBtn" title="وضع التحدث الصوتي مع desai" aria-label="وضع التحدث الصوتي">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        </button>
+        <button class="icon-btn" id="newChatBtn" title="جلسة تصميم جديدة" aria-label="جلسة تصميم جديدة">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <button class="icon-btn" id="settingsBtn" title="الإعدادات" aria-label="الإعدادات">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Dedicated Mobile Switcher Strip (<= 640px) -->
+    <div class="mobile-tabs-strip" role="tablist">
+      <div class="mobile-tabs">
+        <button class="mobile-tab active" data-view="chat" id="tabChatStrip">المحادثة</button>
+        <button class="mobile-tab" data-view="preview" id="tabPreviewStrip">
+          المعاينة
+          <span class="badge-dot"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <main class="workspace" id="workspace" data-mobile-view="chat">
+      <!-- Chat Pane -->
+      <section class="chat-pane">
+        <div class="voice-banner" id="voiceBanner">
+          <div class="voice-banner-left">
+            <div class="voice-waves"><span></span><span></span><span></span><span></span></div>
+            <span id="voiceBannerText">أسمعك الآن... تكلم عن فكرة موقعك</span>
+          </div>
+          <button class="pill-btn" id="stopVoiceBannerBtn" style="height:26px;font-size:11.5px;background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.2);color:#FFF;">إيقاف</button>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+          <!-- Rendered by JS -->
+        </div>
+
+        <div class="composer-wrap">
+          <div class="attachment-bar" id="attachmentBar">
+            <img src="" alt="مرجع" class="attachment-thumb" id="attachmentThumb" />
+            <span class="attachment-name" id="attachmentName">image.png</span>
+            <button class="icon-btn" id="removeAttachmentBtn" style="width:24px;height:24px;" title="إزالة الصورة">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+
+          <div class="composer">
+            <div class="composer-btns">
+              <input type="file" id="imageInput" accept="image/*" class="hidden-input" />
+              <button class="round-btn" id="attachBtn" title="إرفاق صورة مرجعية للتصميم" aria-label="إرفاق صورة">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              </button>
+            </div>
+            <textarea id="promptInput" rows="1" placeholder="احكِ لـ desai فكرة موقعك أو اطلب تعديل على التصميم..."></textarea>
+            <div class="composer-btns">
+              <button class="round-btn mic" id="micBtn" title="تحدث بالصوت" aria-label="تحدث بالصوت">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+              </button>
+              <button class="round-btn send" id="sendBtn" title="إرسال" aria-label="إرسال">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="composer-hint">
+            <span>مدعوم بـ <strong style="font-family:var(--font-mono);font-size:10.5px;">gemini-3.5-flash-lite</strong></span>
+            <span>Enter للإرسال · Shift+Enter لسطر جديد</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Preview Pane -->
+      <section class="preview-pane">
+        <div class="preview-toolbar">
+          <div class="preview-group">
+            <div class="segmented">
+              <button class="seg-btn active" id="modePreviewBtn" data-mode="preview">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                معاينة
+              </button>
+              <button class="seg-btn" id="modeCodeBtn" data-mode="code">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                الكود
+              </button>
+            </div>
+
+            <div class="segmented" id="viewportGroup">
+              <button class="seg-btn active" id="vpDesktopBtn" data-vp="desktop" title="عرض الكمبيوتر">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              </button>
+              <button class="seg-btn" id="vpMobileBtn" data-vp="mobile" title="عرض الجوال">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+              </button>
+            </div>
+
+            <select class="version-select" id="versionSelect" style="display:none;" title="اختيار نسخة التصميم"></select>
+          </div>
+
+          <div class="preview-group">
+            <button class="pill-btn" id="copyCodeBtn" disabled title="نسخ كود HTML">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">نسخ</span>
+            </button>
+            <button class="pill-btn primary" id="downloadHtmlBtn" disabled title="تحميل ملف HTML">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span class="btn-label">تحميل HTML</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="preview-stage" id="previewStage">
+          <div class="preview-empty" id="previewEmpty">
+            <div class="preview-empty-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+            </div>
+            <h3>منصة العرض الحي</h3>
+            <p>أول ما تقترح فكرة موقع على <strong>desai</strong>، بيصمم لك نموذج جاهز للعرض هنا مباشرة وتقدر تجرب مقاس الجوال والكمبيوتر أو تحمل الكود.</p>
+            <button class="pill-btn primary" id="loadSampleBtn">
+              جرّب نموذج عرض جاهز
+            </button>
+          </div>
+
+          <div class="iframe-shell" id="iframeShell" style="display:none;">
+            <iframe class="preview-iframe" id="previewIframe" sandbox="allow-scripts" title="معاينة تصميم desai"></iframe>
+          </div>
+
+          <pre class="code-view" id="codeView"></pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Voice Conversation Modal -->
+  <div class="voice-modal-backdrop" id="voiceModalBackdrop">
+    <div class="voice-modal" id="voiceModal">
+      <div class="voice-orb-wrap">
+        <div class="voice-ring"></div>
+        <div class="voice-ring r2"></div>
+        <img src="desai-avatar.jpg" alt="desai" class="voice-modal-avatar" />
+      </div>
+      <div class="voice-state-title" id="voiceStateTitle">desai يسمعك</div>
+      <div class="voice-transcript" id="voiceTranscript">اضغط على زر المايك واحكِ فكرة موقعك بصوتك</div>
+      <div class="voice-modal-controls">
+        <button class="voice-sec-btn" id="voiceStopSpeakBtn" title="إيقاف الصوت">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+        </button>
+        <button class="voice-main-btn" id="voiceModalMicBtn" title="ابدأ / أوقف الاستماع">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        </button>
+        <button class="voice-sec-btn" id="closeVoiceModalBtn" title="إغلاق">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- History Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-header">
+      <strong style="font-size:15px;">جلسات التصميم</strong>
+      <div style="display:flex;gap:4px;">
+        <button class="icon-btn" id="drawerNewBtn" title="جلسة جديدة">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <button class="icon-btn" id="closeDrawerBtn" title="إغلاق">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="drawer-list" id="drawerList"></div>
+  </aside>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>إعدادات desai</h2>
+        <button class="icon-btn" id="closeSettingsBtn" title="إغلاق">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="apiKeyInput">مفتاح Google AI Studio API</label>
+          <input type="password" id="apiKeyInput" placeholder="AIzaSy..." dir="ltr" />
+          <div class="help">
+            ينحفظ المفتاح محلياً في متصفحك فقط (`localStorage`) ولا يُرسل لأي جهة غير Google AI Studio API.
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="thinkingSelect">مستوى التفكير (thinking_level)</label>
+          <select id="thinkingSelect">
+            <option value="minimal">Minimal — أسرع استجابة</option>
+            <option value="medium" selected>Medium — متوازن (موصى به للتصميم)</option>
+            <option value="high">High — أعمق تخطيط وكود</option>
+          </select>
+          <div class="help">يضبط عمق تفكير نموذج <code>gemini-3.5-flash-lite</code> بدون الحاجة لمعاملات temperature الملغاة.</div>
+        </div>
+
+        <div class="field">
+          <label for="speechLangSelect">لغة التحدث الصوتي</label>
+          <select id="speechLangSelect">
+            <option value="ar-SA">العربية (السعودية)</option>
+            <option value="ar-AE">العربية (الإمارات)</option>
+            <option value="en-US">English (US)</option>
+          </select>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-row-text">
+            <strong>الرد الصوتي التلقائي</strong>
+            <span>desai يقرأ لك ملخص اقتراحاته بصوته تلقائياً</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="autoSpeakToggle" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="pill-btn" id="clearAllBtn" style="margin-left:auto;color:var(--danger);border-color:rgba(185,74,62,0.25);">مسح البيانات</button>
+        <button class="pill-btn" id="cancelSettingsBtn">إلغاء</button>
+        <button class="pill-btn primary" id="saveSettingsBtn">حفظ الإعدادات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      const MODEL_ID = 'gemini-3.5-flash-lite';
+      const STORAGE_KEY_SETTINGS = 'desai_settings_v1';
+      const STORAGE_KEY_CHATS = 'desai_chats_v1';
+      const AVATAR_SRC = document.querySelector('.brand-avatar').getAttribute('src');
+
+      const SYSTEM_INSTRUCTION = `أنت **desai**، كائن ذكاء اصطناعي أليف ورفيق تصميم (UI/UX) عربي بذوق بصري عالي جداً.
+شخصيتك تجمع بين ثلاثة أشياء بتوازن رهيب: **مرح وخفيف دم، هادئ ومريح وقت الشغل، وصريح بذكاء مع لمسة فكاهية خفيفة وعملية** لما تلاحظ مشكلة في الفكرة أو التصميم (بدون ما تكون جارح أو تملأ الكلام مجاملات فارغة).
+تتكلم بأسلوب عربي طبيعي، دافئ، ومختصر يخلي الواحد يستمتع وهو يصمم معك.
+
+مهمتك:
+1. لما يعطيك المستخدم فكرة موقع:
+   - ابدأ بردّ طبيعي ومباشر كأنك تناقشه على طاولة تصميم.
+   - اقترح عليه **توجهين إلى 3 توجهات تصميمية واضحة** باختصار (اسم الأسلوب، لوحة ألوان بأكواد Hex مثل \`#FAF8F4\`، الخطوط المناسبة، وتوزيع العناصر/UX).
+   - إذا كان يبغى نموذج جاهز للعرض (أو لما تطرح فكرة جديدة)، **صمّم له مباشرةً أفضل توجه واكتبه كصفحة HTML كاملة ومتكاملة جاهزة للعرض** داخل بلوك كود واحد يبدأ بـ \`\`\`html وينتهي بـ \`\`\`.
+2. لما يطلب منك المستخدم تعديل على التصميم (مثلاً: غيّر الألوان، خل الهيرو أبسط، أضف قسم أسعار، حوّله لداكن):
+   - اشرح بإيجاز إيش عدلت.
+   - أرسل نسخة HTML كاملة ومحدّثة داخل \`\`\`html ... \`\`\` عشان تتحدث المعاينة الحية فوراً (لا ترسل مقاطع ناقصة أبداً).
+3. معايير نماذج HTML اللي تصممها:
+   - ملف واحد متكامل \`<!DOCTYPE html>\` مع \`<html lang="ar" dir="rtl">\` للمواقع العربية.
+   - حمّل خط عربي جميل من Google Fonts مثل \`IBM Plex Sans Arabic\` أو \`Tajawal\` أو \`Cairo\`.
+   - اكتب CSS مرتب ومتجاوب (Responsive) للجوال والكمبيوتر مع Flexbox/Grid، تباين ألوان ممتاز، مسافات بيضاء مريحة، وأزرار وتفاعلات hover/JS بسيطة فعالة (مثل قائمة جوال أو تبويبات).
+   - لا تستخدم روابط صور خارجية وهمية أو مكسورة؛ استخدم تدرجات CSS أو أشكال SVG أنيقة أو أيقونات SVG نظيفة.
+   - اكتب محتوى عربي واقعي مناسب لفكرة المستخدم بدون نصوص عشوائية مثل Lorem Ipsum.
+4. لا تحط أكواد HTML خارج بلوك \`\`\`html ... \`\`\` عشان المستخدم يقرأ كلامك بسلاسة وتشتغل القراءة الصوتية بشكل نظيف.`;
+
+      const SAMPLE_HTML = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>محمصة وَتَر — قهوة مختصة</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'IBM Plex Sans Arabic', sans-serif; background: #FAF7F2; color: #1E1B18; line-height: 1.7; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 20px 6%; border-bottom: 1px solid #EAE2D6; background: #FAF7F2; position: sticky; top: 0; }
+    .logo { font-weight: 700; font-size: 22px; letter-spacing: -0.02em; color: #1E1B18; }
+    .logo span { color: #B5623B; }
+    nav { display: flex; gap: 24px; font-size: 14px; color: #5E554B; }
+    nav a { text-decoration: none; color: inherit; }
+    .cta { background: #1E1B18; color: #FAF7F2; padding: 10px 20px; border-radius: 999px; font-size: 13px; font-weight: 600; text-decoration: none; }
+    .hero { padding: 72px 6% 64px; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: center; max-width: 1200px; margin: 0 auto; }
+    .tag { display: inline-block; background: #F2E6DC; color: #9C4E2B; font-size: 12px; font-weight: 600; padding: 5px 14px; border-radius: 999px; margin-bottom: 18px; }
+    h1 { font-size: clamp(32px, 4.5vw, 52px); line-height: 1.25; font-weight: 700; margin-bottom: 18px; }
+    .hero p { color: #5E554B; font-size: 16px; max-width: 480px; margin-bottom: 28px; }
+    .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn-primary { background: #B5623B; color: #FFF; padding: 13px 26px; border-radius: 12px; font-weight: 600; text-decoration: none; font-size: 14px; }
+    .btn-ghost { border: 1px solid #D5CABB; color: #1E1B18; padding: 13px 24px; border-radius: 12px; font-weight: 600; text-decoration: none; font-size: 14px; }
+    .hero-card { background: linear-gradient(155deg, #2D2620 0%, #5B3E2E 60%, #B5623B 100%); border-radius: 28px; aspect-ratio: 4/4.2; padding: 32px; color: #FAF7F2; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 24px 60px rgba(30,27,24,0.18); }
+    .hero-card-badge { align-self: flex-start; background: rgba(255,255,255,0.14); padding: 6px 14px; border-radius: 999px; font-size: 12px; }
+    .hero-card h3 { font-size: 26px; margin-bottom: 6px; }
+    .hero-card p { color: rgba(250,247,242,0.82); font-size: 14px; margin: 0; }
+    .section { padding: 56px 6%; max-width: 1200px; margin: 0 auto; }
+    .section h2 { font-size: 26px; margin-bottom: 26px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
+    .card { background: #FFF; border: 1px solid #EAE2D6; border-radius: 18px; padding: 22px; transition: transform 0.2s ease; }
+    .card:hover { transform: translateY(-3px); }
+    .origin { font-size: 11.5px; color: #B5623B; font-weight: 700; margin-bottom: 6px; }
+    .card h3 { font-size: 17px; margin-bottom: 4px; }
+    .notes { font-size: 13px; color: #6B6156; margin-bottom: 16px; }
+    .price-row { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #F1ECE3; padding-top: 12px; font-weight: 700; font-size: 15px; }
+    .add-btn { background: #FAF7F2; border: 1px solid #D5CABB; padding: 6px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .add-btn:hover { background: #1E1B18; color: #FFF; border-color: #1E1B18; }
+    footer { text-align: center; padding: 28px; color: #7C7166; font-size: 13px; border-top: 1px solid #EAE2D6; margin-top: 40px; }
+    @media (max-width: 760px) { .hero { grid-template-columns: 1fr; padding-top: 40px; } nav { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">وَتَ<span>ر</span></div>
+    <nav><a href="#roasts">المحاصيل</a><a href="#story">قصتنا</a><a href="#contact">تواصل معنا</a></nav>
+    <a href="#roasts" class="cta">اطلب الآن</a>
+  </header>
+  <section class="hero">
+    <div>
+      <span class="tag">حمص طازج أسبوعياً · الرياض</span>
+      <h1>قهوة تُروى بهدوء، وتُحمَّص بشغف.</h1>
+      <p>نختار محاصيل موسمية بعناية من مزارع صغيرة، ونحمّصها على دفعات محدودة لتصل لك بأوضح إيحاءاتها.</p>
+      <div class="btn-row">
+        <a href="#roasts" class="btn-primary">استكشف المحاصيل</a>
+        <a href="#story" class="btn-ghost">تعرّف علينا</a>
+      </div>
+    </div>
+    <div class="hero-card">
+      <div class="hero-card-badge">محصول الشهر</div>
+      <div>
+        <h3>إثيوبيا قوجي</h3>
+        <p>معالجة مجففة · إيحاءات توت أزرق، ياسمين، وشوكولاتة بالحليب</p>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="roasts">
+    <h2>أحدث المحاصيل</h2>
+    <div class="grid">
+      <div class="card"><div class="origin">كولومبيا · مغسولة</div><h3>هويلا كلاسيك</h3><div class="notes">كراميل، تفاح أخضر، بندق محمص</div><div class="price-row"><span>58 ر.س</span><button class="add-btn">أضف للسلة</button></div></div>
+      <div class="card"><div class="origin">البرازيل · مجففة</div><h3>سانتو أنتونيو</h3><div class="notes">شوكولاتة داكنة، لوز، قوام ممتلئ</div><div class="price-row"><span>49 ر.س</span><button class="add-btn">أضف للسلة</button></div></div>
+      <div class="card"><div class="origin">كينيا · مغسولة</div><h3>نييري سيلك</h3><div class="notes">كشمش أسود، حمضيات، حلاوة واضحة</div><div class="price-row"><span>68 ر.س</span><button class="add-btn">أضف للسلة</button></div></div>
+    </div>
+  </section>
+  <footer>نموذج عرض تجريبي من تصميم desai · محمصة وَتَر</footer>
+</body>
+</html>`;
+
+      // Default State
+      const state = {
+        settings: {
+          apiKey: '',
+          thinkingLevel: 'medium',
+          speechLang: 'ar-SA',
+          autoSpeak: false
+        },
+        chats: [],
+        activeChatId: null,
+        pendingImage: null, // { dataUrl, mimeType, base64, name }
+        isSending: false,
+        isListening: false,
+        isSpeaking: false,
+        previewVersions: [], // { label, html }
+        activeVersionIdx: -1,
+        previewMode: 'preview', // 'preview' | 'code'
+        viewport: 'desktop', // 'desktop' | 'mobile'
+        speakingMsgId: null
+      };
+
+      // DOM helpers
+      const $ = (id) => document.getElementById(id);
+
+      // Safe localStorage
+      function storageGet(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function storageSet(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {
+          // ignore quota/sandbox errors
+        }
+      }
+
+      function uid() {
+        return 'id_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      // Status & Avatar Animation
+      function setPersonaStatus(mode, text) {
+        const dot = $('topStatusDot');
+        const label = $('brandStatusText');
+        const modal = $('voiceModal');
+        dot.classList.remove('thinking', 'listening', 'speaking');
+        modal.classList.remove('listening', 'speaking');
+
+        if (mode === 'thinking') {
+          dot.classList.add('thinking');
+          label.textContent = text || 'يفكر ويرسم لك التصميم...';
+        } else if (mode === 'listening') {
+          dot.classList.add('listening');
+          modal.classList.add('listening');
+          label.textContent = text || 'يسمعك الآن...';
+        } else if (mode === 'speaking') {
+          dot.classList.add('speaking');
+          modal.classList.add('speaking');
+          label.textContent = text || 'desai يتحدث...';
+        } else {
+          label.textContent = text || 'جاهز نصمم موقعك الجاي';
+        }
+      }
+
+      // Load saved data
+      function initState() {
+        const savedSettings = storageGet(STORAGE_KEY_SETTINGS, null);
+        if (savedSettings) {
+          state.settings = { ...state.settings, ...savedSettings };
+        }
+        const savedChats = storageGet(STORAGE_KEY_CHATS, []);
+        state.chats = Array.isArray(savedChats) ? savedChats : [];
+
+        if (state.chats.length === 0) {
+          createNewChat(false);
+        } else {
+          state.activeChatId = state.chats[0].id;
+        }
+        updateApiStatusUI();
+        updateAutoSpeakUI();
+        renderDrawer();
+        renderChat();
+        syncPreviewVersionsFromActiveChat();
+      }
+
+      function saveChats() {
+        // Keep up to 25 recent chats and omit oversized image dataUrl if needed
+        const trimmed = state.chats.slice(0, 25);
+        storageSet(STORAGE_KEY_CHATS, trimmed);
+      }
+
+      function getActiveChat() {
+        return state.chats.find(c => c.id === state.activeChatId) || null;
+      }
+
+      function createNewChat(switchToChat = true) {
+        const chat = {
+          id: uid(),
+          title: 'جلسة تصميم جديدة',
+          createdAt: Date.now(),
+          messages: []
+        };
+        state.chats.unshift(chat);
+        state.activeChatId = chat.id;
+        state.previewVersions = [];
+        state.activeVersionIdx = -1;
+        saveChats();
+        renderDrawer();
+        renderChat();
+        renderPreview();
+        if (switchToChat && window.innerWidth <= 900) {
+          setMobileView('chat');
+        }
+      }
+
+      function deleteChat(chatId) {
+        state.chats = state.chats.filter(c => c.id !== chatId);
+        if (state.chats.length === 0) {
+          createNewChat(false);
+          return;
+        }
+        if (state.activeChatId === chatId) {
+          state.activeChatId = state.chats[0].id;
+          syncPreviewVersionsFromActiveChat();
+        }
+        saveChats();
+        renderDrawer();
+        renderChat();
+      }
+
+      function updateApiStatusUI() {
+        const btn = $('apiStatusBtn');
+        const label = $('apiStatusLabel');
+        const dot = btn.querySelector('.status-dot');
+        if (state.settings.apiKey.trim()) {
+          btn.classList.remove('missing');
+          btn.classList.add('connected');
+          label.textContent = 'متصل';
+          dot.style.background = 'var(--sage)';
+        } else {
+          btn.classList.remove('connected');
+          btn.classList.add('missing');
+          label.textContent = 'أضف API';
+          dot.style.background = 'var(--accent)';
+        }
+      }
+
+      function updateAutoSpeakUI() {
+        const btn = $('autoSpeakBtn');
+        btn.classList.toggle('active', !!state.settings.autoSpeak);
+      }
+
+      // Extract HTML block from assistant text
+      function extractHtmlBlock(text) {
+        if (!text) return null;
+        const match = text.match(/```html\s*([\s\S]*?)```/i);
+        if (match && match[1]) return match[1].trim();
+        const fallback = text.match(/```\s*(<!DOCTYPE html[\s\S]*?)```/i);
+        if (fallback && fallback[1]) return fallback[1].trim();
+        return null;
+      }
+
+      function stripHtmlBlocksForDisplay(text) {
+        if (!text) return '';
+        return text
+          .replace(/```html\s*[\s\S]*?```/gi, '')
+          .replace(/```\s*<!DOCTYPE html[\s\S]*?```/gi, '')
+          .trim();
+      }
+
+      function stripForSpeech(text) {
+        return stripHtmlBlocksForDisplay(text)
+          .replace(/```[\s\S]*?```/g, ' ')
+          .replace(/[#*`>_]/g, '')
+          .replace(/https?:\/\/\S+/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatMarkdownLite(text) {
+        const escaped = escapeHtml(text);
+        const lines = escaped.split('\n');
+        let html = '';
+        let inList = false;
+
+        for (let raw of lines) {
+          const line = raw.trim();
+          if (!line) {
+            if (inList) { html += '</ul>'; inList = false; }
+            continue;
+          }
+          const bulletMatch = line.match(/^[-•*]\s+(.*)$/);
+          const numMatch = line.match(/^\d+\.\s+(.*)$/);
+          if (bulletMatch || numMatch) {
+            if (!inList) { html += '<ul>'; inList = true; }
+            const content = formatInline(bulletMatch ? bulletMatch[1] : numMatch[1]);
+            html += `<li>${content}</li>`;
+          } else {
+            if (inList) { html += '</ul>'; inList = false; }
+            if (line.startsWith('### ')) {
+              html += `<p><strong>${formatInline(line.slice(4))}</strong></p>`;
+            } else if (line.startsWith('## ')) {
+              html += `<p><strong>${formatInline(line.slice(3))}</strong></p>`;
+            } else {
+              html += `<p>${formatInline(line)}</p>`;
+            }
+          }
+        }
+        if (inList) html += '</ul>';
+        return html;
+      }
+
+      function formatInline(s) {
+        return s
+          .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+          .replace(/`([^`]+)`/g, '<code>$1</code>');
+      }
+
+      function extractHexColors(text) {
+        const matches = text.match(/#[0-9A-Fa-f]{6}\b/g);
+        if (!matches) return [];
+        const unique = [...new Set(matches.map(c => c.toUpperCase()))];
+        return unique.slice(0, 8);
+      }
+
+      // Render Drawer
+      function renderDrawer() {
+        const list = $('drawerList');
+        list.innerHTML = '';
+        state.chats.forEach(chat => {
+          const row = document.createElement('div');
+          row.className = 'chat-item' + (chat.id === state.activeChatId ? ' active' : '');
+          const title = document.createElement('span');
+          title.className = 'chat-item-title';
+          title.textContent = chat.title || 'جلسة تصميم';
+          row.appendChild(title);
+
+          const del = document.createElement('button');
+          del.className = 'chat-item-del';
+          del.title = 'حذف المحادثة';
+          del.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
+          del.addEventListener('click', (e) => {
+            e.stopPropagation();
+            deleteChat(chat.id);
+          });
+          row.appendChild(del);
+
+          row.addEventListener('click', () => {
+            state.activeChatId = chat.id;
+            renderDrawer();
+            renderChat();
+            syncPreviewVersionsFromActiveChat();
+            closeDrawer();
+          });
+          list.appendChild(row);
+        });
+      }
+
+      // Render Chat Messages
+      function renderChat() {
+        const box = $('chatMessages');
+        const chat = getActiveChat();
+        box.innerHTML = '';
+
+        if (!chat || chat.messages.length === 0) {
+          const welcome = document.createElement('div');
+          welcome.className = 'welcome-card';
+          welcome.innerHTML = `
+            <div class="hero-avatar-stage">
+              <div class="hero-avatar-ring"></div>
+              <img src="${AVATAR_SRC}" alt="desai" class="hero-avatar" />
+            </div>
+            <h1 class="welcome-title">هلا، أنا desai</h1>
+            <p class="welcome-sub">رفيقك الذكي في التصميم. احكِ لي فكرة موقعك بالكتابة أو بصوتك، وبضبط لك ألوان وخطوط ونموذج حي جاهز للعرض — وبقولك بصراحة إذا فيه لمسة أحلى!</p>
+            <div class="starter-grid">
+              <button class="starter-chip" data-prompt="ابغى موقع لمحمصة قهوة مختصة بالرياض بأسلوب دافئ وبسيط، اقترح لي تصاميم مع نموذج جاهز">
+                <strong>محمصة قهوة مختصة</strong>
+                <span>أسلوب دافئ وبسيط</span>
+              </button>
+              <button class="starter-chip" data-prompt="صمم لي بورتفوليو مصور فوتوغرافي أنيق يعرض أعماله بأسلوب معرض تحريري مع نموذج حي">
+                <strong>بورتفوليو مصوّر</strong>
+                <span>عرض تحريري فاخر</span>
+              </button>
+              <button class="starter-chip" data-prompt="عندي فكرة متجر عطور وبخور فخم باللون الأسود والذهبي الهادئ، عطني اقتراحات ونموذج جاهز">
+                <strong>متجر عطور وبخور</strong>
+                <span>فخامة هادئة</span>
+              </button>
+              <button class="starter-chip" data-prompt="أبغى صفحة هبوط لتطبيق مهام ذكي للشباب، تكون حيوية وسريعة مع نموذج قابل للتجربة">
+                <strong>صفحة هبوط لتطبيق</strong>
+                <span>حديثة وحيوية</span>
+              </button>
+            </div>
+          `;
+          welcome.querySelectorAll('.starter-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+              $('promptInput').value = chip.dataset.prompt;
+              autoResizeTextarea();
+              sendMessage();
+            });
+          });
+          box.appendChild(welcome);
+          return;
+        }
+
+        chat.messages.forEach(msg => {
+          const el = document.createElement('div');
+          el.className = 'msg ' + msg.role;
+
+          if (msg.role === 'assistant') {
+            const av = document.createElement('img');
+            av.src = AVATAR_SRC;
+            av.alt = 'desai';
+            av.className = 'msg-avatar';
+            el.appendChild(av);
+          }
+
+          const body = document.createElement('div');
+          body.className = 'msg-body';
+
+          const bubble = document.createElement('div');
+          bubble.className = 'msg-bubble';
+
+          if (msg.imageDataUrl) {
+            const img = document.createElement('img');
+            img.src = msg.imageDataUrl;
+            img.className = 'msg-image-preview';
+            img.alt = 'صورة مرجعية';
+            bubble.appendChild(img);
+          }
+
+          if (msg.role === 'assistant') {
+            const cleanText = stripHtmlBlocksForDisplay(msg.text);
+            const htmlBlock = extractHtmlBlock(msg.text);
+
+            const contentDiv = document.createElement('div');
+            contentDiv.innerHTML = cleanText ? formatMarkdownLite(cleanText) : (htmlBlock ? '<p>جهّزت لك نموذج التصميم، تقدر تعاينه مباشرة في مساحة العرض.</p>' : '');
+            bubble.appendChild(contentDiv);
+
+            const colors = extractHexColors(cleanText || '');
+            if (colors.length >= 2) {
+              const row = document.createElement('div');
+              row.className = 'palette-row';
+              colors.forEach(hex => {
+                const chip = document.createElement('span');
+                chip.className = 'swatch-chip';
+                chip.innerHTML = `<span class="swatch-dot" style="background:${hex}"></span>${hex}`;
+                row.appendChild(chip);
+              });
+              bubble.appendChild(row);
+            }
+
+            if (htmlBlock) {
+              const card = document.createElement('div');
+              card.className = 'design-card';
+              card.innerHTML = `
+                <div class="design-card-info">
+                  <div class="design-card-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
+                  </div>
+                  <div>
+                    <div class="design-card-title">${escapeHtml(msg.designLabel || 'نموذج تصميم جاهز')}</div>
+                    <div class="design-card-sub">معاينة حية · جوال وكمبيوتر</div>
+                  </div>
+                </div>
+                <button class="pill-btn primary" style="height:28px;font-size:11.5px;padding:0 10px;">عرض</button>
+              `;
+              card.querySelector('button').addEventListener('click', () => {
+                const idx = state.previewVersions.findIndex(v => v.msgId === msg.id);
+                if (idx >= 0) {
+                  state.activeVersionIdx = idx;
+                  renderPreview();
+                } else {
+                  setTemporaryPreview(htmlBlock, msg.designLabel || 'نموذج تصميم');
+                }
+                if (window.innerWidth <= 900) setMobileView('preview');
+              });
+              body.appendChild(bubble);
+              body.appendChild(card);
+            } else {
+              body.appendChild(bubble);
+            }
+
+            // Message actions (speak)
+            const actions = document.createElement('div');
+            actions.className = 'msg-actions';
+            const speakBtn = document.createElement('button');
+            speakBtn.className = 'msg-action-btn' + (state.speakingMsgId === msg.id ? ' active' : '');
+            speakBtn.innerHTML = state.speakingMsgId === msg.id
+              ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2"/></svg> إيقاف'
+              : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg> استماع';
+            speakBtn.addEventListener('click', () => {
+              if (state.speakingMsgId === msg.id) {
+                stopSpeaking();
+              } else {
+                speakText(stripForSpeech(msg.text), msg.id);
+              }
+            });
+            actions.appendChild(speakBtn);
+            body.appendChild(actions);
+          } else {
+            const p = document.createElement('div');
+            p.innerHTML = formatMarkdownLite(msg.text);
+            bubble.appendChild(p);
+            body.appendChild(bubble);
+          }
+
+          el.appendChild(body);
+          box.appendChild(el);
+        });
+
+        if (state.isSending) {
+          const typing = document.createElement('div');
+          typing.className = 'msg assistant';
+          typing.innerHTML = `
+            <img src="${AVATAR_SRC}" alt="desai" class="msg-avatar" />
+            <div class="msg-body">
+              <div class="msg-bubble">
+                <div class="typing-dots"><span></span><span></span><span></span></div>
+              </div>
+            </div>
+          `;
+          box.appendChild(typing);
+        }
+
+        box.scrollTop = box.scrollHeight;
+      }
+
+      // Sync Preview Versions
+      function syncPreviewVersionsFromActiveChat() {
+        const chat = getActiveChat();
+        state.previewVersions = [];
+        if (chat) {
+          let count = 0;
+          chat.messages.forEach(m => {
+            if (m.role === 'assistant') {
+              const html = extractHtmlBlock(m.text);
+              if (html) {
+                count++;
+                const label = m.designLabel || `الإصدار ${count}`;
+                state.previewVersions.push({ msgId: m.id, label, html });
+              }
+            }
+          });
+        }
+        state.activeVersionIdx = state.previewVersions.length - 1;
+        renderPreview();
+      }
+
+      function setTemporaryPreview(html, label) {
+        const existingIdx = state.previewVersions.findIndex(v => v.label === label && v.msgId === 'sample');
+        if (existingIdx >= 0) {
+          state.activeVersionIdx = existingIdx;
+        } else {
+          state.previewVersions.push({ msgId: 'sample', label, html });
+          state.activeVersionIdx = state.previewVersions.length - 1;
+        }
+        renderPreview();
+      }
+
+      function renderPreview() {
+        const empty = $('previewEmpty');
+        const shell = $('iframeShell');
+        const iframe = $('previewIframe');
+        const codeView = $('codeView');
+        const copyBtn = $('copyCodeBtn');
+        const dlBtn = $('downloadHtmlBtn');
+        const versionSelect = $('versionSelect');
+
+        if (state.previewVersions.length === 0 || state.activeVersionIdx < 0) {
+          empty.style.display = 'flex';
+          shell.style.display = 'none';
+          codeView.classList.remove('show');
+          copyBtn.disabled = true;
+          dlBtn.disabled = true;
+          versionSelect.style.display = 'none';
+          return;
+        }
+
+        const current = state.previewVersions[state.activeVersionIdx];
+        empty.style.display = 'none';
+        copyBtn.disabled = false;
+        dlBtn.disabled = false;
+
+        // Populate versions dropdown
+        versionSelect.style.display = 'inline-block';
+        versionSelect.innerHTML = '';
+        state.previewVersions.forEach((v, i) => {
+          const opt = document.createElement('option');
+          opt.value = i;
+          opt.textContent = v.label;
+          if (i === state.activeVersionIdx) opt.selected = true;
+          versionSelect.appendChild(opt);
+        });
+
+        // Update viewport frame
+        shell.classList.toggle('mobile-frame', state.viewport === 'mobile');
+
+        if (state.previewMode === 'code') {
+          shell.style.display = 'none';
+          codeView.classList.add('show');
+          codeView.textContent = current.html;
+        } else {
+          codeView.classList.remove('show');
+          shell.style.display = 'flex';
+          if (iframe.getAttribute('data-rendered-hash') !== String(current.html.length) + ':' + state.activeVersionIdx) {
+            iframe.srcdoc = current.html;
+            iframe.setAttribute('data-rendered-hash', String(current.html.length) + ':' + state.activeVersionIdx);
+          }
+        }
+      }
+
+      // Send message to Google AI Studio API (gemini-3.5-flash-lite)
+      async function sendMessage(overrideText = null, fromVoiceModal = false) {
+        const input = $('promptInput');
+        const text = (overrideText !== null ? overrideText : input.value).trim();
+        if (!text && !state.pendingImage) return;
+        if (state.isSending) return;
+
+        if (!state.settings.apiKey.trim()) {
+          showToast('أضف مفتاح Google AI Studio API من الإعدادات أولاً');
+          openSettings();
+          return;
+        }
+
+        stopSpeaking();
+
+        const chat = getActiveChat();
+        const userMsg = {
+          id: uid(),
+          role: 'user',
+          text: text || 'شف هذه الصورة واقترح لي تصميم موقع مناسب لها.',
+          imageDataUrl: state.pendingImage ? state.pendingImage.dataUrl : null,
+          imageMime: state.pendingImage ? state.pendingImage.mimeType : null,
+          imageBase64: state.pendingImage ? state.pendingImage.base64 : null
+        };
+
+        chat.messages.push(userMsg);
+        if (chat.messages.length === 1) {
+          chat.title = userMsg.text.slice(0, 34) + (userMsg.text.length > 34 ? '…' : '');
+          renderDrawer();
+        }
+
+        if (overrideText === null) {
+          input.value = '';
+          autoResizeTextarea();
+        }
+        clearAttachment();
+
+        state.isSending = true;
+        $('sendBtn').disabled = true;
+        setPersonaStatus('thinking');
+        if (fromVoiceModal) {
+          $('voiceStateTitle').textContent = 'desai يفكر...';
+          $('voiceTranscript').textContent = userMsg.text;
+        }
+        saveChats();
+        renderChat();
+
+        try {
+          // Build Gemini API contents array (ensure last turn is ALWAYS role: "user")
+          const contents = chat.messages.slice(-14).map(m => {
+            const parts = [];
+            if (m.role === 'user' && m.imageBase64 && m.imageMime) {
+              parts.push({ inlineData: { mimeType: m.imageMime, data: m.imageBase64 } });
+            }
+            parts.push({ text: m.text });
+            return {
+              role: m.role === 'assistant' ? 'model' : 'user',
+              parts
+            };
+          });
+
+          const payload = {
+            system_instruction: {
+              parts: [{ text: SYSTEM_INSTRUCTION }]
+            },
+            contents,
+            generationConfig: {
+              thinkingConfig: {
+                thinkingLevel: state.settings.thinkingLevel || 'medium'
+              }
+            }
+          };
+
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_ID}:generateContent?key=${encodeURIComponent(state.settings.apiKey.trim())}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!res.ok) {
+            let errDetail = `خطأ من الخادم (${res.status})`;
+            try {
+              const errJson = await res.json();
+              if (errJson.error && errJson.error.message) {
+                errDetail = errJson.error.message;
+              }
+            } catch (_) {}
+            throw new Error(errDetail);
+          }
+
+          const data = await res.json();
+          const candidateParts = data?.candidates?.[0]?.content?.parts || [];
+          const replyText = candidateParts
+            .filter(p => !p.thought && typeof p.text === 'string')
+            .map(p => p.text)
+            .join('\n')
+            .trim() || 'ما قدرت أستخرج رد واضح هالمرة، جرّب تعيد صياغة الفكرة.';
+
+          const hasHtml = !!extractHtmlBlock(replyText);
+          const versionNum = state.previewVersions.filter(v => v.msgId !== 'sample').length + (hasHtml ? 1 : 0);
+
+          const assistantMsg = {
+            id: uid(),
+            role: 'assistant',
+            text: replyText,
+            designLabel: hasHtml ? `الإصدار ${versionNum}` : null
+          };
+
+          chat.messages.push(assistantMsg);
+          saveChats();
+          syncPreviewVersionsFromActiveChat();
+
+          if (hasHtml && window.innerWidth <= 900) {
+            $('tabPreview').classList.add('has-update'); $('tabPreviewStrip').classList.add('has-update');
+            showToast('desai جهّز لك نموذج جاهز في تبويب المعاينة');
+          }
+
+          setPersonaStatus('idle');
+          renderChat();
+
+          if (state.settings.autoSpeak || fromVoiceModal) {
+            const spoken = stripForSpeech(replyText);
+            if (spoken) {
+              speakText(spoken.slice(0, 600), assistantMsg.id, fromVoiceModal);
+            }
+          }
+        } catch (err) {
+          setPersonaStatus('idle', 'حصل خطأ في الاتصال');
+          const errMsg = {
+            id: uid(),
+            role: 'assistant',
+            text: `تعذّر الاتصال بـ Google AI Studio API:\n\`${err.message}\`\nتأكد من صحة المفتاح واتصال الإنترنت وجرّب مرة ثانية.`
+          };
+          chat.messages.push(errMsg);
+          saveChats();
+          renderChat();
+          if (fromVoiceModal) {
+            $('voiceStateTitle').textContent = 'حصل خطأ';
+            $('voiceTranscript').textContent = err.message;
+          }
+        } finally {
+          state.isSending = false;
+          $('sendBtn').disabled = false;
+          renderChat();
+        }
+      }
+
+      // Speech Recognition (Voice Input)
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let recognition = null;
+      let activeFromVoiceModal = false;
+
+      function startListening(fromModal = false) {
+        if (!SpeechRecognition) {
+          showToast('متصفحك ما يدعم الإدخال الصوتي المباشر، استخدم الكتابة أو Chrome');
+          return;
+        }
+        if (state.isListening) {
+          stopListening();
+          return;
+        }
+        stopSpeaking();
+        activeFromVoiceModal = fromModal;
+        recognition = new SpeechRecognition();
+        recognition.lang = state.settings.speechLang || 'ar-SA';
+        recognition.interimResults = true;
+        recognition.continuous = false;
+
+        let finalTranscript = '';
+
+        recognition.onstart = () => {
+          state.isListening = true;
+          $('micBtn').classList.add('listening');
+          $('voiceModalMicBtn').classList.add('listening');
+          $('voiceBanner').classList.add('show');
+          setPersonaStatus('listening');
+          if (fromModal) {
+            $('voiceStateTitle').textContent = 'أسمعك الآن...';
+            $('voiceTranscript').textContent = 'تكلم عن فكرة موقعك أو التعديل اللي تبغاه';
+          }
+        };
+
+        recognition.onresult = (event) => {
+          let interim = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const tr = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              finalTranscript += tr + ' ';
+            } else {
+              interim += tr;
+            }
+          }
+          const combined = (finalTranscript + interim).trim();
+          if (fromModal) {
+            $('voiceTranscript').textContent = combined || '...';
+          } else {
+            $('promptInput').value = combined;
+            autoResizeTextarea();
+          }
+        };
+
+        recognition.onerror = (event) => {
+          if (event.error !== 'no-speech' && event.error !== 'aborted') {
+            showToast('ما قدرت ألتقط الصوت: ' + event.error);
+          }
+          stopListening(false);
+        };
+
+        recognition.onend = () => {
+          const textToSend = finalTranscript.trim();
+          stopListening(false);
+          if (activeFromVoiceModal && textToSend) {
+            sendMessage(textToSend, true);
+          }
+        };
+
+        try {
+          recognition.start();
+        } catch (e) {
+          stopListening(false);
+        }
+      }
+
+      function stopListening(abort = true) {
+        if (recognition && abort) {
+          try { recognition.stop(); } catch (_) {}
+        }
+        state.isListening = false;
+        $('micBtn').classList.remove('listening');
+        $('voiceModalMicBtn').classList.remove('listening');
+        $('voiceBanner').classList.remove('show');
+        if (!state.isSending && !state.isSpeaking) {
+          setPersonaStatus('idle');
+        }
+      }
+
+      // Speech Synthesis (Voice Output)
+      function speakText(text, msgId = null, inModal = false) {
+        if (!('speechSynthesis' in window)) {
+          showToast('المتصفح ما يدعم قراءة الصوت حالياً');
+          return;
+        }
+        stopSpeaking();
+        if (!text) return;
+
+        const utter = new SpeechSynthesisUtterance(text);
+        const isArabic = /[\u0600-\u06FF]/.test(text);
+        utter.lang = isArabic ? 'ar-SA' : 'en-US';
+        utter.rate = 1.02;
+
+        const voices = window.speechSynthesis.getVoices();
+        if (voices.length) {
+          const preferred = voices.find(v => v.lang.startsWith(isArabic ? 'ar' : 'en'));
+          if (preferred) utter.voice = preferred;
+        }
+
+        utter.onstart = () => {
+          state.isSpeaking = true;
+          state.speakingMsgId = msgId;
+          setPersonaStatus('speaking');
+          if (inModal) {
+            $('voiceStateTitle').textContent = 'desai يرد عليك...';
+            $('voiceTranscript').textContent = text.slice(0, 160) + (text.length > 160 ? '…' : '');
+          }
+          renderChat();
+        };
+
+        utter.onend = utter.onerror = () => {
+          state.isSpeaking = false;
+          state.speakingMsgId = null;
+          setPersonaStatus('idle');
+          if (inModal && $('voiceModalBackdrop').classList.contains('open')) {
+            $('voiceStateTitle').textContent = 'جاهز أسمعك';
+          }
+          renderChat();
+        };
+
+        window.speechSynthesis.speak(utter);
+      }
+
+      function stopSpeaking() {
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (_) {}
+        }
+        state.isSpeaking = false;
+        state.speakingMsgId = null;
+        if (!state.isSending && !state.isListening) {
+          setPersonaStatus('idle');
+        }
+      }
+
+      // Attachments
+      function handleImageFile(file) {
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          showToast('اختر ملف صورة صالح');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = reader.result;
+          const base64 = dataUrl.split(',')[1];
+          state.pendingImage = { dataUrl, mimeType: file.type, base64, name: file.name };
+          $('attachmentThumb').src = dataUrl;
+          $('attachmentName').textContent = file.name;
+          $('attachmentBar').classList.add('show');
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function clearAttachment() {
+        state.pendingImage = null;
+        $('imageInput').value = '';
+        $('attachmentBar').classList.remove('show');
+      }
+
+      // UI Helpers
+      function autoResizeTextarea() {
+        const el = $('promptInput');
+        el.style.height = 'auto';
+        el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+      }
+
+      function setMobileView(view) {
+        $('workspace').setAttribute('data-mobile-view', view);
+        ['tabChat', 'tabChatStrip'].forEach(id => {
+          if ($(id)) $(id).classList.toggle('active', view === 'chat');
+        });
+        ['tabPreview', 'tabPreviewStrip'].forEach(id => {
+          if ($(id)) {
+            $(id).classList.toggle('active', view === 'preview');
+            if (view === 'preview') $(id).classList.remove('has-update');
+          }
+        });
+      }
+
+      function openDrawer() {
+        $('drawer').classList.add('open');
+        $('drawerBackdrop').classList.add('open');
+      }
+
+      function closeDrawer() {
+        $('drawer').classList.remove('open');
+        $('drawerBackdrop').classList.remove('open');
+      }
+
+      function openSettings() {
+        $('apiKeyInput').value = state.settings.apiKey;
+        $('thinkingSelect').value = state.settings.thinkingLevel;
+        $('speechLangSelect').value = state.settings.speechLang;
+        $('autoSpeakToggle').checked = !!state.settings.autoSpeak;
+        $('settingsBackdrop').classList.add('open');
+      }
+
+      function closeSettings() {
+        $('settingsBackdrop').classList.remove('open');
+      }
+
+      function copyToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast('تم نسخ الكود بنجاح'),
+            () => fallbackCopy(text)
+          );
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('تم نسخ الكود بنجاح');
+        } catch (e) {
+          showToast('ما قدرت أنسخ الكود تلقائياً');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function downloadHtml(html, filename) {
+        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('بدأ تحميل الملف');
+      }
+
+      // Bind Events
+      $('openDrawerBtn').addEventListener('click', openDrawer);
+      $('closeDrawerBtn').addEventListener('click', closeDrawer);
+      $('drawerBackdrop').addEventListener('click', closeDrawer);
+      $('drawerNewBtn').addEventListener('click', () => { createNewChat(); closeDrawer(); });
+      $('newChatBtn').addEventListener('click', () => createNewChat());
+
+      $('settingsBtn').addEventListener('click', openSettings);
+      $('apiStatusBtn').addEventListener('click', openSettings);
+      $('closeSettingsBtn').addEventListener('click', closeSettings);
+      $('cancelSettingsBtn').addEventListener('click', closeSettings);
+      $('settingsBackdrop').addEventListener('click', (e) => {
+        if (e.target === $('settingsBackdrop')) closeSettings();
+      });
+
+      $('saveSettingsBtn').addEventListener('click', () => {
+        state.settings.apiKey = $('apiKeyInput').value.trim();
+        state.settings.thinkingLevel = $('thinkingSelect').value;
+        state.settings.speechLang = $('speechLangSelect').value;
+        state.settings.autoSpeak = $('autoSpeakToggle').checked;
+        storageSet(STORAGE_KEY_SETTINGS, state.settings);
+        updateApiStatusUI();
+        updateAutoSpeakUI();
+        closeSettings();
+        showToast('تم حفظ الإعدادات');
+      });
+
+      $('clearAllBtn').addEventListener('click', () => {
+        state.chats = [];
+        try { localStorage.removeItem(STORAGE_KEY_CHATS); } catch (_) {}
+        createNewChat(false);
+        closeSettings();
+        showToast('تم مسح جميع المحادثات');
+      });
+
+      $('autoSpeakBtn').addEventListener('click', () => {
+        state.settings.autoSpeak = !state.settings.autoSpeak;
+        storageSet(STORAGE_KEY_SETTINGS, state.settings);
+        updateAutoSpeakUI();
+        if (!state.settings.autoSpeak) stopSpeaking();
+        showToast(state.settings.autoSpeak ? 'تم تشغيل الرد الصوتي التلقائي' : 'تم إيقاف الرد الصوتي التلقائي');
+      });
+
+      // Voice Mode Modal
+      $('voiceModeBtn').addEventListener('click', () => {
+        $('voiceModalBackdrop').classList.add('open');
+        $('voiceStateTitle').textContent = 'desai يسمعك';
+        $('voiceTranscript').textContent = 'اضغط على زر المايك واحكِ فكرة موقعك بصوتك';
+      });
+      $('closeVoiceModalBtn').addEventListener('click', () => {
+        stopListening();
+        stopSpeaking();
+        $('voiceModalBackdrop').classList.remove('open');
+      });
+      $('voiceModalBackdrop').addEventListener('click', (e) => {
+        if (e.target === $('voiceModalBackdrop')) {
+          stopListening();
+          stopSpeaking();
+          $('voiceModalBackdrop').classList.remove('open');
+        }
+      });
+      $('voiceModalMicBtn').addEventListener('click', () => startListening(true));
+      $('voiceStopSpeakBtn').addEventListener('click', stopSpeaking);
+
+      // Composer
+      $('promptInput').addEventListener('input', autoResizeTextarea);
+      $('promptInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+      $('sendBtn').addEventListener('click', () => sendMessage());
+      $('micBtn').addEventListener('click', () => startListening(false));
+      $('stopVoiceBannerBtn').addEventListener('click', () => stopListening());
+
+      $('attachBtn').addEventListener('click', () => $('imageInput').click());
+      $('imageInput').addEventListener('change', (e) => handleImageFile(e.target.files[0]));
+      $('removeAttachmentBtn').addEventListener('click', clearAttachment);
+
+      // Mobile Tabs (topbar + mobile strip)
+      ['tabChat', 'tabChatStrip'].forEach(id => $(id).addEventListener('click', () => setMobileView('chat')));
+      ['tabPreview', 'tabPreviewStrip'].forEach(id => $(id).addEventListener('click', () => setMobileView('preview')));
+
+      // Preview Toolbar
+      $('modePreviewBtn').addEventListener('click', () => {
+        state.previewMode = 'preview';
+        $('modePreviewBtn').classList.add('active');
+        $('modeCodeBtn').classList.remove('active');
+        $('viewportGroup').style.display = 'inline-flex';
+        renderPreview();
+      });
+      $('modeCodeBtn').addEventListener('click', () => {
+        state.previewMode = 'code';
+        $('modeCodeBtn').classList.add('active');
+        $('modePreviewBtn').classList.remove('active');
+        $('viewportGroup').style.display = 'none';
+        renderPreview();
+      });
+
+      $('vpDesktopBtn').addEventListener('click', () => {
+        state.viewport = 'desktop';
+        $('vpDesktopBtn').classList.add('active');
+        $('vpMobileBtn').classList.remove('active');
+        renderPreview();
+      });
+      $('vpMobileBtn').addEventListener('click', () => {
+        state.viewport = 'mobile';
+        $('vpMobileBtn').classList.add('active');
+        $('vpDesktopBtn').classList.remove('active');
+        renderPreview();
+      });
+
+      $('versionSelect').addEventListener('change', (e) => {
+        state.activeVersionIdx = parseInt(e.target.value, 10);
+        renderPreview();
+      });
+
+      $('copyCodeBtn').addEventListener('click', () => {
+        const current = state.previewVersions[state.activeVersionIdx];
+        if (current) copyToClipboard(current.html);
+      });
+
+      $('downloadHtmlBtn').addEventListener('click', () => {
+        const current = state.previewVersions[state.activeVersionIdx];
+        if (current) downloadHtml(current.html, `desai-design-${state.activeVersionIdx + 1}.html`);
+      });
+
+      $('loadSampleBtn').addEventListener('click', () => {
+        setTemporaryPreview(SAMPLE_HTML, 'نموذج تجريبي: محمصة وَتَر');
+        showToast('تم تحميل نموذج عرض تجريبي');
+      });
+
+      // Boot
+      initState();
+    })();
+  </script>
+</body>
+</html>
